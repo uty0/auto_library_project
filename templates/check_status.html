@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка статуса запроса - Библиотека KIT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --kit-orange: #ff6b00;
+            --kit-green: #4CAF50;
+            --kit-white: #ffffff;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .kit-header {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15);
+        }
+        
+        .kit-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .kit-logo span {
+            color: var(--kit-green);
+        }
+        
+        .status-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 2.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--kit-orange);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-label i {
+            color: var(--kit-orange);
+            font-size: 1.2rem;
+        }
+        
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--kit-orange);
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 0, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+        
+        .btn-outline-secondary {
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.05) 0%, rgba(76, 175, 80, 0.05) 100%);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--kit-green);
+        }
+        
+        .color-strip {
+            height: 5px;
+            background: linear-gradient(90deg, var(--kit-orange) 0%, var(--kit-green) 100%);
+            border-radius: 5px;
+            margin: 1.5rem 0;
+        }
+        
+        .alert-warning {
+            border-radius: 10px;
+            border: 2px solid #ffc107;
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+
+        /* ========== HAMBURGER MENU ========== */
+        .kit-header { position: relative; }
+        .hamburger-btn {
+            position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 10px; width: 44px; height: 44px;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 5px; cursor: pointer; transition: all 0.3s; z-index: 1001;
+        }
+        .hamburger-btn:hover { background: rgba(255,255,255,0.30); transform: translateY(-50%) scale(1.05); }
+        .hamburger-btn .bar { width: 22px; height: 2px; background: white; border-radius: 2px; transition: all 0.35s cubic-bezier(0.23,1,0.32,1); }
+        .hamburger-btn.open .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger-btn.open .bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+        .hamburger-btn.open .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        .nav-drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1200; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .nav-drawer-overlay.active { opacity: 1; visibility: visible; }
+        .nav-drawer { position: fixed; top: 0; right: -320px; width: 300px; height: 100%; background: white; z-index: 1300; box-shadow: -8px 0 30px rgba(0,0,0,0.15); transition: right 0.38s cubic-bezier(0.23,1,0.32,1); display: flex; flex-direction: column; overflow: hidden; }
+        .nav-drawer.open { right: 0; }
+        .nav-drawer-header { background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%); padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+        .nav-drawer-title { color: white; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-drawer-title span { color: var(--kit-green); }
+        .nav-drawer-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 34px; height: 34px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+        .nav-drawer-close:hover { background: rgba(255,255,255,0.35); }
+        .nav-drawer-body { flex: 1; overflow-y: auto; padding: 1rem 0; }
+        .nav-drawer-divider { height: 1px; background: #f0f0f0; margin: 0.5rem 1rem; }
+        .nav-drawer-section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #aaa; padding: 0.75rem 1.5rem 0.25rem; }
+        .nav-item-link { display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1.5rem; color: #333; text-decoration: none; font-weight: 500; font-size: 0.97rem; transition: all 0.2s; border-left: 3px solid transparent; cursor: pointer; }
+        .nav-item-link:hover { background: rgba(255,107,0,0.07); color: var(--kit-orange); border-left-color: var(--kit-orange); }
+        .nav-item-link.active { background: rgba(255,107,0,0.1); color: var(--kit-orange); border-left-color: var(--kit-orange); font-weight: 600; }
+        .nav-item-link i { font-size: 1.15rem; width: 1.4rem; text-align: center; flex-shrink: 0; }
+        .nav-item-link.nav-logout { color: #dc3545; }
+        .nav-item-link.nav-logout:hover { background: rgba(220,53,69,0.07); color: #c82333; border-left-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <!-- Nav drawer overlay -->
+    <div class="nav-drawer-overlay" id="navOverlay" onclick="closeNavDrawer()"></div>
+    <!-- Side nav drawer -->
+    <div class="nav-drawer" id="navDrawer">
+        <div class="nav-drawer-header">
+            <div class="nav-drawer-title"><i class="bi bi-book"></i> Библиотека <span>КИТ</span></div>
+            <button class="nav-drawer-close" onclick="closeNavDrawer()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="nav-drawer-body">
+            <div class="nav-drawer-section-label">Навигация</div>
+            <a class="nav-item-link" href="/"><i class="bi bi-house-fill"></i> Главная</a>
+            <a class="nav-item-link active" href="/check-status"><i class="bi bi-hourglass-split"></i> Проверить статус</a>
+            <a class="nav-item-link" href="/sections"><i class="bi bi-grid-3x3-gap-fill"></i> Секции</a>
+            <div class="nav-drawer-divider"></div>
+            <div class="nav-drawer-section-label">Аккаунт</div>
+            <a class="nav-item-link nav-logout" href="/logout"><i class="bi bi-box-arrow-right"></i> Выйти</a>
+        </div>
+    </div>
+
+    <!-- Шапка с логотипом -->
+    <header class="kit-header">
+        <div class="container" style="position: relative;">
+            <div class="row align-items-center">
+                <div class="col-12 text-center">
+                    <div class="kit-logo">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                        Библиотека <span>KIT</span> колледжа
+                    </div>
+                </div>
+            </div>
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleNavDrawer()" aria-label="Меню">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="status-container">
+            <h2 class="text-center mb-4" style="color: var(--kit-orange);">
+                <i class="bi bi-search"></i> Проверка статуса запроса
+            </h2>
+            
+            <div class="text-center mb-4">
+                <p class="text-muted">Введите номер запроса для проверки текущего статуса</p>
+            </div>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> {{ messages[0] }}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" action="{{ url_for('check_status') }}">
+                <div class="mb-4">
+                    <label for="request_id" class="form-label">
+                        <i class="bi bi-hash"></i> Номер вашего запроса:
+                    </label>
+                    <input type="text" class="form-control" id="request_id" name="request_id" 
+                        placeholder="Например: #17" required>
+                    <div class="form-text text-muted mt-2">
+                        <i class="bi bi-lightbulb"></i> Введите номер с # (например: #17), который вы получили при отправке запроса
+                    </div>
+                </div>
+                
+                <div class="color-strip"></div>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Проверить статус
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Вернуться на главную
+                    </a>
+                </div>
+            </form>
+
+            <div class="info-box">
+                <h6 style="color: var(--kit-green);">
+                    <i class="bi bi-info-circle"></i> Как найти номер запроса?
+                </h6>
+                <ul class="small mt-2">
+                    <li>Номер появляется в сообщении после отправки заявки</li>
+                    <li>Сохраните этот номер для отслеживания</li>
+                    <li>Или обратитесь к библиотекарю</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleNavDrawer() {
+            const drawer  = document.getElementById('navDrawer');
+            const overlay = document.getElementById('navOverlay');
+            const btn     = document.getElementById('hamburgerBtn');
+            if (drawer.classList.contains('open')) {
+                closeNavDrawer();
+            } else {
+                drawer.classList.add('open');
+                overlay.classList.add('active');
+                btn.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        function closeNavDrawer() {
+            document.getElementById('navDrawer').classList.remove('open');
+            document.getElementById('navOverlay').classList.remove('active');
+            document.getElementById('hamburgerBtn').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeNavDrawer();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход для библиотекаря - KIT Библиотека</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --kit-orange: #ff6b00;
+            --kit-green: #4CAF50;
+            --kit-white: #ffffff;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .kit-header {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+        
+        .kit-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .kit-logo span {
+            color: var(--kit-green);
+        }
+        
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+            padding: 2.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--kit-orange);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--kit-orange);
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 0, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+        
+        .color-strip {
+            height: 5px;
+            background: linear-gradient(90deg, var(--kit-orange) 0%, var(--kit-green) 100%);
+            border-radius: 5px;
+            margin: 1.5rem 0;
+        }
+        
+        .alert-danger {
+            border-radius: 10px;
+            border: 2px solid #dc3545;
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+        
+        .login-icon {
+            font-size: 4rem;
+            color: var(--kit-orange);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка с логотипом -->
+    <header class="kit-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-12 text-center">
+                    <div class="kit-logo">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                        Админ-панель <span>KIT</span> библиотеки
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="login-container">
+        <div class="text-center mb-4">
+            <div class="login-icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <h2 style="color: var(--kit-orange);">🔐 Вход для библиотекаря</h2>
+            <p class="text-muted">Доступ только для авторизованного персонала</p>
+        </div>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> {{ messages[0] }}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" action="{{ url_for('admin_login') }}">
+            <div class="mb-4">
+                <label for="password" class="form-label">
+                    <i class="bi bi-key"></i> Пароль:
+                </label>
+                <input type="password" class="form-control" id="password" name="password" 
+                       placeholder="Введите пароль доступа" required>
+                <div class="form-text text-muted mt-2">
+                    <i class="bi bi-info-circle"></i> Используйте пароль, выданный администратором
+                </div>
+            </div>
+            
+            <div class="color-strip"></div>
+            
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-box-arrow-in-right"></i> Войти
+            </button>
+        </form>
+        
+        <div class="mt-4 text-center">
+            <a href="{{ url_for('index') }}" class="text-decoration-none" style="color: var(--kit-orange);">
+                <i class="bi bi-arrow-left"></i> Вернуться на главную
+            </a>
+        </div>
+    </div>
+</body>
+</html>

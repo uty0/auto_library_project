@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Библиотека - Взять книгу</title>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    
+    <style>
+        :root {
+            --kit-orange: #ff6b00;
+            --kit-green: #4CAF50;
+            --kit-white: #ffffff;
+            --kit-gray: #f8f9fa;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            font-size: clamp(16px, 2.5vw, 18px);
+            line-height: 1.6;
+            color: #1a1a1a;
+        }
+        
+        .kit-header {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            padding: clamp(0.75rem, 2vw, 1rem) 0;
+            margin-bottom: clamp(1rem, 3vw, 2rem);
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15);
+        }
+        
+        .kit-logo {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .kit-logo span {
+            color: var(--kit-green);
+        }
+        
+        .main-container {
+            max-width: min(800px, 95vw);
+            margin: 0 auto;
+            padding: clamp(1rem, 4vw, 2rem);
+        }
+       
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: none;
+            margin-bottom: 2rem;
+            border-top: 5px solid var(--kit-orange);
+        }
+       
+        .welcome-title {
+            color: var(--kit-orange);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+       
+        .user-info {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-info strong {
+            color: var(--kit-green);
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+       
+        .form-container {
+            background: white;
+            border-radius: clamp(12px, 2vw, 15px);
+            padding: clamp(1.25rem, 4vw, 2.5rem);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: none;
+            border-top: 5px solid var(--kit-green);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: clamp(0.5rem, 1.5vw, 0.8rem);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        
+        .form-label i {
+            color: var(--kit-orange);
+            font-size: clamp(1rem, 3vw, 1.2rem);
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: clamp(8px, 1.5vw, 10px);
+            padding: clamp(0.625rem, 2vw, 0.75rem) clamp(0.75rem, 2.5vw, 1rem);
+            font-size: clamp(16px, 2.5vw, 18px);
+            transition: all 0.3s;
+            line-height: 1.5;
+        }
+       
+        .form-control:focus, .form-select:focus {
+            border-color: var(--kit-orange);
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 0, 0.25);
+        }
+       
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+       
+        input[type="number"] {
+            -moz-appearance: textfield;
+            -webkit-appearance: textfield;
+            appearance: textfield;
+        }
+       
+        .btn-primary {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            border: none;
+            border-radius: clamp(8px, 1.5vw, 10px);
+            padding: clamp(0.75rem, 2.5vw, 0.875rem) clamp(1.5rem, 5vw, 2rem);
+            font-weight: 600;
+            font-size: clamp(1rem, 2.8vw, 1.1rem);
+            transition: all 0.3s;
+            margin-top: clamp(0.75rem, 2vw, 1rem);
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+        
+        .btn-info {
+            background: var(--kit-green);
+            border: none;
+            border-radius: clamp(8px, 1.5vw, 10px);
+            padding: clamp(0.625rem, 2vw, 0.75rem) clamp(0.75rem, 2.5vw, 1rem);
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+       
+        .btn-info:hover {
+            background: #45a049;
+        }
+       
+        .status-check-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: none;
+            border-left: 5px solid var(--kit-green);
+            margin-top: 2rem;
+        }
+
+        #book-suggestions {
+            position: absolute;
+            z-index: 1000;
+            width: 100%;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid var(--kit-orange);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: white;
+            margin-top: 5px;
+        }
+
+        .book-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+
+        .book-item:hover {
+            background: rgba(255, 107, 0, 0.1);
+        }
+
+        .book-item:last-child {
+            border-bottom: none;
+        }
+
+        .book-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .book-details {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .suggestions-header {
+            padding: 10px 15px;
+            background: rgba(255, 107, 0, 0.1);
+            font-weight: 600;
+            color: var(--kit-orange);
+            font-size: 0.9rem;
+        }
+
+        .color-strip {
+            height: 5px;
+            background: linear-gradient(90deg, var(--kit-orange) 0%, var(--kit-green) 100%);
+            margin: 2rem -2.5rem 2rem -2.5rem;
+            border-radius: 0;
+        }
+
+        .attached-count {
+            background: rgba(76, 175, 80, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--kit-green);
+            margin-bottom: 10px;
+        }
+
+        .attached-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .attached-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .attached-item button {
+            background: #dc3545;
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .attached-item button:hover {
+            background: #c82333;
+        }
+
+        .qr-scanner-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background: black;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #qr-student-video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            border: 3px solid var(--kit-green);
+            border-radius: 10px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ========== HAMBURGER MENU ========== */
+        .kit-header {
+            position: relative;
+        }
+
+        .hamburger-btn {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+
+        .hamburger-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .hamburger-btn .bar {
+            width: 22px;
+            height: 2px;
+            background: white;
+            border-radius: 2px;
+            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .hamburger-btn.open .bar:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .hamburger-btn.open .bar:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .hamburger-btn.open .bar:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* Side Drawer */
+        .nav-drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .nav-drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .nav-drawer {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 300px;
+            height: 100%;
+            background: white;
+            z-index: 1300;
+            box-shadow: -8px 0 30px rgba(0,0,0,0.15);
+            transition: right 0.38s cubic-bezier(0.23, 1, 0.32, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .nav-drawer.open {
+            right: 0;
+        }
+
+        .nav-drawer-header {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .nav-drawer-title {
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-drawer-title span {
+            color: var(--kit-green);
+        }
+
+        .nav-drawer-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .nav-drawer-close:hover {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .nav-drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 0;
+        }
+
+        .nav-drawer-divider {
+            height: 1px;
+            background: #f0f0f0;
+            margin: 0.5rem 1rem;
+        }
+
+        .nav-drawer-section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #aaa;
+            padding: 0.75rem 1.5rem 0.25rem;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            padding: 0.85rem 1.5rem;
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.97rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-item-link:hover {
+            background: rgba(255, 107, 0, 0.07);
+            color: var(--kit-orange);
+            border-left-color: var(--kit-orange);
+        }
+
+        .nav-item-link.active {
+            background: rgba(255, 107, 0, 0.1);
+            color: var(--kit-orange);
+            border-left-color: var(--kit-orange);
+            font-weight: 600;
+        }
+
+        .nav-item-link i {
+            font-size: 1.15rem;
+            width: 1.4rem;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .nav-item-link.nav-logout {
+            color: #dc3545;
+        }
+
+        .nav-item-link.nav-logout:hover {
+            background: rgba(220, 53, 69, 0.07);
+            color: #c82333;
+            border-left-color: #dc3545;
+        }
+
+        /* ========== МОИ ЗАПРОСЫ СЕКЦИЯ ========== */
+        .my-requests-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: none;
+            border-left: 5px solid var(--kit-orange);
+            margin-top: 2rem;
+        }
+
+        .my-requests-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .my-requests-title {
+            color: var(--kit-orange);
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        .request-history-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+            margin-bottom: 0.65rem;
+            border: 1px solid #eeeeee;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .request-history-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .request-history-item.status-waiting::before  { background: #ffc107; }
+        .request-history-item.status-issued::before   { background: var(--kit-orange); }
+        .request-history-item.status-returned::before { background: var(--kit-green); }
+        .request-history-item.status-cancelled::before { background: #dc3545; }
+
+        .request-history-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateY(-1px);
+        }
+
+        .req-book-name {
+            font-weight: 600;
+            color: #222;
+            font-size: 0.92rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .req-meta {
+            font-size: 0.8rem;
+            color: #888;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .req-status-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.2em 0.65em;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .badge-waiting  { background: rgba(255,193,7,0.15);  color: #856404; }
+        .badge-issued   { background: rgba(255,107,0,0.12);  color: var(--kit-orange); }
+        .badge-returned { background: rgba(76,175,80,0.12);  color: #2e7d32; }
+        .badge-cancelled { background: rgba(220,53,69,0.12); color: #c82333; }
+
+        .req-link {
+            color: var(--kit-orange);
+            font-size: 0.78rem;
+            text-decoration: none;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .req-link:hover { text-decoration: underline; }
+
+        .no-requests-msg {
+            text-align: center;
+            padding: 1.5rem;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .requests-loading {
+            text-align: center;
+            padding: 1.5rem;
+            color: #bbb;
+        }
+
+        .btn-refresh-requests {
+            background: none;
+            border: 1px solid rgba(255,107,0,0.35);
+            color: var(--kit-orange);
+            border-radius: 8px;
+            padding: 0.3rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn-refresh-requests:hover {
+            background: rgba(255,107,0,0.08);
+        }
+
+        .btn-refresh-requests.spinning i {
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Nav drawer overlay -->
+    <div class="nav-drawer-overlay" id="navOverlay" onclick="closeNavDrawer()"></div>
+
+    <!-- Side nav drawer -->
+    <div class="nav-drawer" id="navDrawer">
+        <div class="nav-drawer-header">
+            <div class="nav-drawer-title">
+                <i class="bi bi-book"></i>
+                Библиотека <span>КИТ</span>
+            </div>
+            <button class="nav-drawer-close" onclick="closeNavDrawer()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="nav-drawer-body">
+            <div class="nav-drawer-section-label">Навигация</div>
+            <a class="nav-item-link active" href="{{ url_for('index') }}">
+                <i class="bi bi-house-fill"></i>
+                Главная
+            </a>
+            <a class="nav-item-link" href="/check-status">
+                <i class="bi bi-hourglass-split"></i>
+                Проверить статус
+            </a>
+            <a class="nav-item-link" href="/sections">
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+                Секции
+            </a>
+            <div class="nav-item-link" id="drawerMyRequestsBtn" onclick="scrollToMyRequests(); closeNavDrawer();">
+                <i class="bi bi-journal-text"></i>
+                Мои запросы
+            </div>
+            <div class="nav-drawer-divider"></div>
+            <div class="nav-drawer-section-label">Аккаунт</div>
+            <a class="nav-item-link nav-logout" href="{{ url_for('logout') }}">
+                <i class="bi bi-box-arrow-right"></i>
+                Выйти
+            </a>
+        </div>
+    </div>
+
+    <div class="kit-header">
+        <div class="container" style="position: relative;">
+            <div class="kit-logo text-center">
+                <i class="bi bi-book"></i> Библиотека <span>КИТ</span>
+            </div>
+            <!-- Hamburger Button -->
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleNavDrawer()" aria-label="Меню">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Приветствие для авторизованного пользователя -->
+        <div class="welcome-card">
+            <h2 class="welcome-title">
+                <i class="bi bi-person-check-fill"></i> Добро пожаловать!
+            </h2>
+            <div class="user-info">
+                <p><strong>ФИО:</strong> {{ student_name }}</p>
+                <p><strong>Группа:</strong> {{ group_name }}</p>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Выйти
+            </a>
+        </div>
+
+        <!-- Форма запроса книги -->
+        <div class="form-container">
+            <h3 style="color: var(--kit-green); margin-bottom: 1.5rem;">
+                <i class="bi bi-journal-plus"></i> Запросить книгу
+            </h3>
+
+            <form id="bookRequestForm" method="POST" action="/request-book">
+                <!-- Скрытые поля для student_id и group_id -->
+                <input type="hidden" id="student_id" name="student_id" value="{{ student.id }}">
+                <input type="hidden" id="current_group_id" name="group_id" value="{{ student.group_id }}">
+                <input type="hidden" id="book_id" name="book_id">
+
+                <!-- Поиск книги -->
+                <div class="mb-4">
+                    <label for="bookSearch" class="form-label">
+                        <i class="bi bi-search"></i> Поиск книги
+                    </label>
+                    <input type="text" id="bookSearch" class="form-control" 
+                           placeholder="Начните вводить название книги" autocomplete="off">
+                    <div id="book-suggestions" style="display: none;"></div>
+                    <small class="text-muted">Введите название или часть названия книги</small>
+                </div>
+
+                <!-- Количество и сканирование -->
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="bi bi-1-circle"></i> Количество экземпляров
+                    </label>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-outline-secondary px-3 py-2" id="qtyMinus" disabled>
+                            <i class="bi bi-dash-lg"></i>
+                        </button>
+                        <input type="number" id="quantity" name="quantity" class="form-control text-center" 
+                               value="0" min="0" max="10" readonly 
+                               style="max-width: 100px;">
+                        <button type="button" class="btn btn-outline-secondary px-3 py-2" id="qtyPlus" disabled>
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                        <small id="qtyHint" class="text-muted ms-2">Сначала выберите книгу</small>
+                    </div>
+                    <button type="button" class="btn btn-info mt-2" onclick="openStudentScanner()">
+                        <i class="bi bi-qr-code-scan"></i> Отсканировать / Ввести коды
+                    </button>
+                    <div class="form-text text-muted mt-2">
+                        <i class="bi bi-info-circle"></i> Выберите количество или отсканируйте коды
+                    </div>
+                </div>
+
+                <!-- Отображение прикреплённых экземпляров -->
+                <div class="mb-4" id="mainAttachedBlock" style="display: none;">
+                    <label class="form-label">
+                        <i class="bi bi-check2-all"></i> Прикреплённые экземпляры:
+                    </label>
+                    <div class="attached-count" id="mainAttachedCount">Прикреплено экземпляров: 0</div>
+                    <div class="attached-list" id="mainAttachedList"></div>
+                </div>
+
+                <!-- Скрытые поля для кодов и количества -->
+                <input type="hidden" name="copy_codes" id="copy_codes_hidden">
+                <input type="hidden" name="quantity" id="quantity_hidden" value="0">
+
+                <div class="color-strip"></div>
+
+                <!-- Кнопка отправки -->
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-send-check"></i> Отправить запрос
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Проверка статуса -->
+        <div class="status-check-card">
+            <div class="row align-items-center">
+                <div class="col-md-9">
+                    <h5 class="mb-1" style="color: var(--kit-green);">
+                        <i class="bi bi-hourglass-split"></i> Уже отправили запрос?
+                    </h5>
+                    <p class="mb-0 text-muted">Проверьте статус вашей заявки на выдачу книги</p>
+                </div>
+                <div class="col-md-3 text-end">
+                    <a href="/check-status" class="btn btn-outline-success" style="border-color: var(--kit-green); color: var(--kit-green);">
+                        <i class="bi bi-search"></i> Проверить статус
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== МОИ ЗАПРОСЫ ========== -->
+        <div class="my-requests-card" id="myRequestsSection">
+            <div class="my-requests-header">
+                <h5 class="my-requests-title">
+                    <i class="bi bi-journal-text"></i> Мои запросы
+                </h5>
+                <button class="btn-refresh-requests" id="refreshRequestsBtn" onclick="loadMyRequests()">
+                    <i class="bi bi-arrow-clockwise" id="refreshIcon"></i> Обновить
+                </button>
+            </div>
+            <div id="myRequestsList">
+                <div class="requests-loading">
+                    <i class="bi bi-hourglass-split"></i> Загрузка...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно успеха -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(90deg, var(--kit-green) 0%, #5cb85c 100%); color: white;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-check-circle-fill"></i> Успешно!
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-journal-check display-1" style="color: var(--kit-green);"></i>
+                    </div>
+                    <h4 class="mb-3">Запрос №<span id="requestId" class="text-primary"></span> отправлен</h4>
+                    <p class="lead">Ожидайте подтверждения библиотекаря</p>
+                   
+                    <div class="alert alert-info" style="background: rgba(76, 175, 80, 0.1); border-color: var(--kit-green);">
+                        <i class="bi bi-info-circle" style="color: var(--kit-green);"></i>
+                        <strong>Сохраните номер запроса!</strong><br>
+                        Он понадобится для проверки статуса
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Закрыть
+                    </button>
+                    <button type="button" class="btn btn-primary" id="checkStatusBtn">
+                        <i class="bi bi-search"></i> Проверить статус
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно ошибок -->
+    <div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Ошибка
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center" id="errorModalBody">
+                    Произошла ошибка.
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Закрыть
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно QR-сканера -->
+    <div class="modal fade" id="qrStudentScannerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%); color: white;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-qr-code-scan"></i> Сканирование / Ввод кодов экземпляров
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="stopStudentScanner()"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="qr-scanner-container">
+                        <video id="qr-student-video" playsinline></video>
+                        <div class="scanner-overlay"></div>
+                    </div>
+                    <p class="text-center mt-3">Наведите камеру на QR-коды книг или введите коды вручную ниже</p>
+                    
+                    <!-- Ручной ввод -->
+                    <div class="mt-3">
+                        <label for="manualStudentCodes" class="form-label">
+                            <i class="bi bi-pencil-square"></i> Ручной ввод кодов (по одному на строку):
+                        </label>
+                        <textarea id="manualStudentCodes" class="form-control" rows="4" placeholder="Например:&#10;74(1)&#10;74(2)"></textarea>
+                    </div>
+                    
+                    <!-- Счётчик и список прикреплённых -->
+                    <div class="attached-count mt-3" id="studentAttachedCount">Прикреплено экземпляров: 0</div>
+                    <div class="attached-list mt-2" id="studentAttachedList"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="closeStudentScanner()">
+                        <i class="bi bi-check-circle"></i> Далее
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения количества -->
+    <div class="modal fade" id="confirmQuantityModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-question-circle"></i> Подтверждение
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <h4 id="confirmMessage">Вы хотите привязать N книг к своему запросу?</h4>
+                </div>
+                <div class="modal-footer d-flex flex-column-reverse flex-md-row align-items-center justify-content-center justify-content-md-end">
+                    <button type="button" class="btn btn-secondary me-md-2" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Отмена
+                    </button>
+                    <button type="button" class="btn btn-primary mb-2 mb-md-0" id="confirmQuantityBtn">
+                        <i class="bi bi-check-lg"></i> Подтвердить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+
+    <script>
+        /* ===== Hamburger / Nav Drawer ===== */
+        function toggleNavDrawer() {
+            const drawer  = document.getElementById('navDrawer');
+            const overlay = document.getElementById('navOverlay');
+            const btn     = document.getElementById('hamburgerBtn');
+            const isOpen  = drawer.classList.contains('open');
+            if (isOpen) {
+                closeNavDrawer();
+            } else {
+                drawer.classList.add('open');
+                overlay.classList.add('active');
+                btn.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeNavDrawer() {
+            document.getElementById('navDrawer').classList.remove('open');
+            document.getElementById('navOverlay').classList.remove('active');
+            document.getElementById('hamburgerBtn').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        /* Close on Escape */
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeNavDrawer();
+        });
+
+        /* ===== Scroll to Мои запросы ===== */
+        function scrollToMyRequests() {
+            const section = document.getElementById('myRequestsSection');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        /* ===== Load My Requests ===== */
+        function loadMyRequests() {
+            const list = document.getElementById('myRequestsList');
+            const btn  = document.getElementById('refreshRequestsBtn');
+            btn.classList.add('spinning');
+            list.innerHTML = '<div class="requests-loading"><i class="bi bi-hourglass-split"></i> Загрузка...</div>';
+
+            fetch('/api/my-requests')
+                .then(r => r.json())
+                .then(data => {
+                    btn.classList.remove('spinning');
+                    renderRequests(data);
+                })
+                .catch(() => {
+                    btn.classList.remove('spinning');
+                    list.innerHTML = '<div class="no-requests-msg"><i class="bi bi-wifi-off"></i><br>Не удалось загрузить запросы</div>';
+                });
+        }
+
+        function renderRequests(requests) {
+            const list = document.getElementById('myRequestsList');
+            if (!requests || requests.length === 0) {
+                list.innerHTML = '<div class="no-requests-msg"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:.5rem;"></i>У вас пока нет запросов</div>';
+                return;
+            }
+
+            const statusMap = {
+                'ожидание':  { cls: 'status-waiting',  badge: 'badge-waiting',   label: '⏳ Ожидание' },
+                'выдано':    { cls: 'status-issued',   badge: 'badge-issued',    label: '📖 Выдано' },
+                'возвращено':{ cls: 'status-returned', badge: 'badge-returned',  label: '✅ Возвращено' },
+                'отменено':  { cls: 'status-cancelled',badge: 'badge-cancelled', label: '❌ Отменено' },
+            };
+
+            let html = '';
+            requests.forEach(req => {
+                const s = statusMap[req.status] || { cls: '', badge: '', label: req.status };
+                html += `
+                <div class="request-history-item ${s.cls}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="req-book-name">${req.book_name}</div>
+                        <span class="req-status-badge ${s.badge}">${s.label}</span>
+                    </div>
+                    <div class="req-meta mt-1">
+                        <span><i class="bi bi-hash"></i> #${req.id}</span>
+                        <span><i class="bi bi-box"></i> ${req.quantity} экз.</span>
+                        <span><i class="bi bi-calendar3"></i> ${req.date}</span>
+                        <a href="/check-status" class="req-link ms-auto">
+                            <i class="bi bi-arrow-right-circle"></i> Подробнее
+                        </a>
+                    </div>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        /* Auto-load on page ready */
+        document.addEventListener('DOMContentLoaded', loadMyRequests);
+    </script>
+</body>
+</html>

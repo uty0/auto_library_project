@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статус запроса #{{ book_request.id }} - Библиотека KIT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --kit-orange: #ff6b00;
+            --kit-green: #4CAF50;
+        }
+       
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+       
+        .kit-header {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15);
+        }
+       
+        .kit-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+       
+        .kit-logo span {
+            color: var(--kit-green);
+        }
+       
+        .status-card {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--kit-orange);
+            animation: fadeIn 0.6s ease-out;
+        }
+       
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+       
+        .status-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+       
+        .status-badge {
+            font-size: 1.1rem;
+            padding: 0.6em 1.2em;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+       
+        .status-waiting {
+            background: linear-gradient(90deg, #ffc107 0%, #ffdb4d 100%);
+            color: #856404;
+        }
+        .status-issued {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            color: white;
+        }
+        .status-returned {
+            background: linear-gradient(90deg, var(--kit-green) 0%, #5cb85c 100%);
+            color: white;
+        }
+       
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+       
+        .card-header {
+            background: linear-gradient(90deg, rgba(255, 107, 0, 0.1) 0%, rgba(255, 140, 0, 0.1) 100%);
+            border-bottom: 2px solid rgba(255, 107, 0, 0.2);
+            color: var(--kit-orange);
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+        }
+       
+        .table th {
+            color: var(--kit-orange);
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 107, 0, 0.1);
+            background-color: rgba(255, 107, 0, 0.05);
+        }
+       
+        .btn-primary {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+        }
+       
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+       
+        .btn-outline-primary {
+            border: 2px solid var(--kit-orange);
+            color: var(--kit-orange);
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+        }
+       
+        .btn-outline-primary:hover {
+            background-color: var(--kit-orange);
+            color: white;
+        }
+       
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 20px 0;
+        }
+       
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--kit-orange) 0%, var(--kit-green) 100%);
+        }
+       
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            padding-left: 15px;
+        }
+       
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #adb5bd;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #adb5bd;
+        }
+       
+        .timeline-item.active::before {
+            background-color: var(--kit-orange);
+            box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.3);
+        }
+       
+        .timeline-item.completed::before {
+            background-color: var(--kit-green);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
+        }
+       
+        .color-strip {
+            height: 5px;
+            background: linear-gradient(90deg, var(--kit-orange) 0%, var(--kit-green) 100%);
+            border-radius: 5px;
+            margin: 1.5rem 0;
+        }
+       
+        .copy-codes {
+            font-family: monospace;
+            font-size: 1.1em;
+            background: #f8f9fa;
+            padding: 0.75rem;
+            border-radius: 8px;
+            word-break: break-all;
+        }
+        /* ========== HAMBURGER MENU ========== */
+        .kit-header { position: relative; }
+        .hamburger-btn {
+            position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 10px; width: 44px; height: 44px;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 5px; cursor: pointer; transition: all 0.3s; z-index: 1001;
+        }
+        .hamburger-btn:hover { background: rgba(255,255,255,0.30); transform: translateY(-50%) scale(1.05); }
+        .hamburger-btn .bar { width: 22px; height: 2px; background: white; border-radius: 2px; transition: all 0.35s cubic-bezier(0.23,1,0.32,1); }
+        .hamburger-btn.open .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger-btn.open .bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+        .hamburger-btn.open .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        .nav-drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1200; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .nav-drawer-overlay.active { opacity: 1; visibility: visible; }
+        .nav-drawer { position: fixed; top: 0; right: -320px; width: 300px; height: 100%; background: white; z-index: 1300; box-shadow: -8px 0 30px rgba(0,0,0,0.15); transition: right 0.38s cubic-bezier(0.23,1,0.32,1); display: flex; flex-direction: column; overflow: hidden; }
+        .nav-drawer.open { right: 0; }
+        .nav-drawer-header { background: linear-gradient(90deg, #ff6b00 0%, #ff8c00 100%); padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+        .nav-drawer-title { color: white; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-drawer-title span { color: #4CAF50; }
+        .nav-drawer-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 34px; height: 34px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+        .nav-drawer-close:hover { background: rgba(255,255,255,0.35); }
+        .nav-drawer-body { flex: 1; overflow-y: auto; padding: 1rem 0; }
+        .nav-drawer-divider { height: 1px; background: #f0f0f0; margin: 0.5rem 1rem; }
+        .nav-drawer-section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #aaa; padding: 0.75rem 1.5rem 0.25rem; }
+        .nav-item-link { display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1.5rem; color: #333; text-decoration: none; font-weight: 500; font-size: 0.97rem; transition: all 0.2s; border-left: 3px solid transparent; cursor: pointer; }
+        .nav-item-link:hover { background: rgba(255,107,0,0.07); color: #ff6b00; border-left-color: #ff6b00; }
+        .nav-item-link.active { background: rgba(255,107,0,0.1); color: #ff6b00; border-left-color: #ff6b00; font-weight: 600; }
+        .nav-item-link i { font-size: 1.15rem; width: 1.4rem; text-align: center; flex-shrink: 0; }
+        .nav-item-link.nav-logout { color: #dc3545; }
+        .nav-item-link.nav-logout:hover { background: rgba(220,53,69,0.07); color: #c82333; border-left-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <!-- Nav drawer overlay -->
+    <div class="nav-drawer-overlay" id="navOverlay" onclick="closeNavDrawer()"></div>
+    <!-- Side nav drawer -->
+    <div class="nav-drawer" id="navDrawer">
+        <div class="nav-drawer-header">
+            <div class="nav-drawer-title"><i class="bi bi-book"></i> Библиотека <span>КИТ</span></div>
+            <button class="nav-drawer-close" onclick="closeNavDrawer()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="nav-drawer-body">
+            <div class="nav-drawer-section-label">Навигация</div>
+            <a class="nav-item-link" href="/"><i class="bi bi-house-fill"></i> Главная</a>
+            <a class="nav-item-link" href="/check-status"><i class="bi bi-hourglass-split"></i> Проверить статус</a>
+            <a class="nav-item-link" href="/sections"><i class="bi bi-grid-3x3-gap-fill"></i> Секции</a>
+            <div class="nav-drawer-divider"></div>
+            <div class="nav-drawer-section-label">Аккаунт</div>
+            <a class="nav-item-link nav-logout" href="/logout"><i class="bi bi-box-arrow-right"></i> Выйти</a>
+        </div>
+    </div>
+    <!-- Данные для JavaScript -->
+    <div id="requestData" 
+         data-request-id="{{ book_request.id }}"
+         data-initial-status="{{ book_request.status }}"
+         data-last-modified="{{ book_request.actual_return_date.isoformat() if book_request.actual_return_date else (book_request.issue_date.isoformat() if book_request.issue_date else book_request.request_date.isoformat()) }}"
+         style="display:none;">
+    </div>
+
+    <header class="kit-header">
+        <div class="container" style="position: relative;">
+            <div class="text-center">
+                <div class="kit-logo">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                    Библиотека <span>KIT</span> колледжа
+                </div>
+            </div>
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleNavDrawer()" aria-label="Меню">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+        </div>
+    </header>
+   
+    <div class="container">
+        <div class="status-card">
+            <div class="text-center mb-4">
+                <h3 style="color: var(--kit-orange);">
+                    <i class="bi bi-journal-text"></i> Запрос #{{ book_request.id }}
+                </h3>
+                <p class="text-muted">Детали вашего запроса</p>
+            </div>
+           
+            <!-- Статус -->
+            <div class="text-center mb-5" id="statusSection">
+                {% if book_request.status == 'ожидание' %}
+                    <div class="status-icon" style="color: #ffc107;" id="statusIcon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <h4><span class="badge status-badge status-waiting" id="statusBadge">Ожидание подтверждения</span></h4>
+                    <p class="text-muted" id="statusDescription">Запрос обрабатывается библиотекарем</p>
+                   
+                {% elif book_request.status == 'выдано' %}
+                    <div class="status-icon" style="color: var(--kit-orange);" id="statusIcon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <h4><span class="badge status-badge status-issued" id="statusBadge">Книга выдана</span></h4>
+                    <p class="text-muted" id="statusDescription">Вы можете забрать книгу в библиотеке</p>
+                   
+                {% elif book_request.status == 'возвращено' %}
+                    <div class="status-icon" style="color: var(--kit-green);" id="statusIcon">
+                        <i class="bi bi-arrow-return-left"></i>
+                    </div>
+                    <h4><span class="badge status-badge status-returned" id="statusBadge">Книга возвращена</span></h4>
+                    <p class="text-muted" id="statusDescription">Спасибо за возврат!</p>
+                {% endif %}
+            </div>
+           
+            <div class="color-strip"></div>
+           
+            <!-- Детали запроса -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-info-circle"></i> Детали запроса
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="35%">Номер запроса:</th>
+                            <td><strong>#{{ book_request.id }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Студент:</th>
+                            <td>{{ book_request.student.full_name if book_request.student else 'Неизвестно' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Группа:</th>
+                            <td>
+                                {% if book_request.student and book_request.student.group %}
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-mortarboard"></i> {{ book_request.student.group.name }}
+                                    </span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Книга:</th>
+                            <td>
+                                {% if book_request.book %}
+                                    <strong>{{ book_request.book.name }}</strong><br>
+                                    <small class="text-muted">{{ book_request.book.author }}</small>
+                                {% else %}
+                                    <span class="text-danger">Книга удалена</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Количество:</th>
+                            <td><span class="badge bg-primary">{{ book_request.quantity }}</span> экз.</td>
+                        </tr>
+                        <tr>
+                            <th>Экземпляры:</th>
+                            <td>
+                                <div class="copy-codes" id="copyCodes">
+                                    {{ book_request.assigned_copy_codes }}
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+           
+            <!-- Таймлайн -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-calendar-event"></i> История
+                </div>
+                <div class="card-body">
+                    <div class="timeline" id="timelineContainer">
+                        <div class="timeline-item completed">
+                            <strong>Запрос создан</strong>
+                            <div class="text-muted small" id="requestDate">
+                                {{ book_request.request_date.strftime('%d.%m.%Y %H:%M') }}
+                            </div>
+                        </div>
+                       
+                        {% if book_request.issue_date %}
+                        <div class="timeline-item {{ 'active' if book_request.status == 'выдано' else 'completed' }}" id="issueTimelineItem">
+                            <strong>Книга выдана</strong>
+                            <div class="text-muted small" id="issueDate">
+                                {{ book_request.issue_date.strftime('%d.%m.%Y %H:%M') }}
+                            </div>
+                            {% if book_request.planned_return_date %}
+                            <div class="text-muted small" id="plannedReturnDate">
+                                <i class="bi bi-calendar-check" style="color: var(--kit-green);"></i>
+                                Вернуть до: {{ book_request.planned_return_date.strftime('%d.%m.%Y') }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                       
+                        {% if book_request.actual_return_date %}
+                        <div class="timeline-item completed" id="returnTimelineItem">
+                            <strong>Книга возвращена</strong>
+                            <div class="text-muted small" id="returnDate">
+                                {{ book_request.actual_return_date.strftime('%d.%m.%Y %H:%M') }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+           
+            <div class="color-strip"></div>
+           
+            <div class="mt-4 text-center">
+                <a href="{{ url_for('check_status') }}" class="btn btn-outline-primary me-2">
+                    <i class="bi bi-search"></i> Проверить другой запрос
+                </a>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    <i class="bi bi-house"></i> На главную
+                </a>
+            </div>
+        </div>
+    </div>
+   
+    <script>
+        (function() {
+            // Читаем данные из data-атрибутов
+            const dataEl = document.getElementById('requestData');
+            const requestId = parseInt(dataEl.dataset.requestId);
+            const initialStatus = dataEl.dataset.initialStatus;
+            const lastModifiedStr = dataEl.dataset.lastModified;
+            
+            let lastModified = lastModifiedStr ? new Date(lastModifiedStr) : null;
+            let pollingInterval = null;
+            let isPolling = false;
+           
+            // Функция для форматирования даты
+            function formatDate(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                return `${day}.${month}.${year} ${hours}:${minutes}`;
+            }
+           
+            function formatDateOnly(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                return `${day}.${month}.${year}`;
+            }
+           
+            // Функция для обновления статуса на странице
+            function updateStatus(data) {
+                const statusSection = document.getElementById('statusSection');
+                const statusIcon = document.getElementById('statusIcon');
+                const statusBadge = document.getElementById('statusBadge');
+                const statusDescription = document.getElementById('statusDescription');
+               
+                // Обновляем иконку и статус
+                let iconClass, iconColor, badgeClass, badgeText, description;
+               
+                if (data.status === 'ожидание') {
+                    iconClass = 'bi-clock-history';
+                    iconColor = '#ffc107';
+                    badgeClass = 'status-waiting';
+                    badgeText = 'Ожидание подтверждения';
+                    description = 'Запрос обрабатывается библиотекарем';
+                } else if (data.status === 'выдано') {
+                    iconClass = 'bi-check-circle';
+                    iconColor = 'var(--kit-orange)';
+                    badgeClass = 'status-issued';
+                    badgeText = 'Книга выдана';
+                    description = 'Вы можете забрать книгу в библиотеке';
+                } else if (data.status === 'возвращено') {
+                    iconClass = 'bi-arrow-return-left';
+                    iconColor = 'var(--kit-green)';
+                    badgeClass = 'status-returned';
+                    badgeText = 'Книга возвращена';
+                    description = 'Спасибо за возврат!';
+                }
+               
+                statusIcon.innerHTML = `<i class="bi ${iconClass}"></i>`;
+                statusIcon.style.color = iconColor;
+                statusBadge.className = `badge status-badge ${badgeClass}`;
+                statusBadge.textContent = badgeText;
+                statusDescription.textContent = description;
+               
+                // Обновляем коды экземпляров
+                if (data.assigned_copy_codes) {
+                    const copyCodesEl = document.getElementById('copyCodes');
+                    if (copyCodesEl) {
+                        copyCodesEl.textContent = data.assigned_copy_codes.replace(/,/g, ', ');
+                    }
+                }
+               
+                // Обновляем timeline
+                updateTimeline(data);
+            }
+           
+            // Функция для обновления timeline
+            function updateTimeline(data) {
+                const timelineContainer = document.getElementById('timelineContainer');
+               
+                // Обновляем дату запроса
+                if (data.request_date) {
+                    const requestDateEl = document.getElementById('requestDate');
+                    if (requestDateEl) {
+                        requestDateEl.textContent = formatDate(data.request_date);
+                    }
+                }
+               
+                // Если есть issue_date, обновляем или добавляем элемент "Книга выдана"
+                if (data.issue_date) {
+                    let issueItem = document.getElementById('issueTimelineItem');
+                    if (!issueItem) {
+                        // Создаем новый элемент
+                        issueItem = document.createElement('div');
+                        issueItem.id = 'issueTimelineItem';
+                        issueItem.className = 'timeline-item';
+                        const requestItem = timelineContainer.querySelector('.timeline-item');
+                        requestItem.insertAdjacentElement('afterend', issueItem);
+                    }
+                   
+                    issueItem.className = data.status === 'выдано' ? 'timeline-item active' : 'timeline-item completed';
+                   
+                    let issueDateEl = document.getElementById('issueDate');
+                    if (!issueDateEl) {
+                        issueDateEl = document.createElement('div');
+                        issueDateEl.id = 'issueDate';
+                        issueDateEl.className = 'text-muted small';
+                        issueItem.innerHTML = '<strong>Книга выдана</strong>';
+                        issueItem.appendChild(issueDateEl);
+                    }
+                    issueDateEl.textContent = formatDate(data.issue_date);
+                   
+                    // Обновляем planned_return_date
+                    if (data.planned_return_date) {
+                        let plannedReturnEl = document.getElementById('plannedReturnDate');
+                        if (!plannedReturnEl) {
+                            plannedReturnEl = document.createElement('div');
+                            plannedReturnEl.id = 'plannedReturnDate';
+                            plannedReturnEl.className = 'text-muted small';
+                            issueItem.appendChild(plannedReturnEl);
+                        }
+                        plannedReturnEl.innerHTML = `<i class="bi bi-calendar-check" style="color: var(--kit-green);"></i> Вернуть до: ${formatDateOnly(data.planned_return_date)}`;
+                    }
+                }
+               
+                // Если есть actual_return_date, обновляем или добавляем элемент "Книга возвращена"
+                if (data.actual_return_date) {
+                    let returnItem = document.getElementById('returnTimelineItem');
+                    if (!returnItem) {
+                        // Создаем новый элемент
+                        returnItem = document.createElement('div');
+                        returnItem.id = 'returnTimelineItem';
+                        returnItem.className = 'timeline-item completed';
+                        timelineContainer.appendChild(returnItem);
+                    }
+                   
+                    let returnDateEl = document.getElementById('returnDate');
+                    if (!returnDateEl) {
+                        returnDateEl = document.createElement('div');
+                        returnDateEl.id = 'returnDate';
+                        returnDateEl.className = 'text-muted small';
+                        returnItem.innerHTML = '<strong>Книга возвращена</strong>';
+                        returnItem.appendChild(returnDateEl);
+                    }
+                    returnDateEl.textContent = formatDate(data.actual_return_date);
+                }
+            }
+           
+            // Функция для проверки изменений (легкий запрос)
+            function checkForUpdates() {
+                if (isPolling) return; // Предотвращаем параллельные запросы
+                isPolling = true;
+               
+                fetch(`/api/request-last-modified/${requestId}`)
+                    .then(response => {
+                        if (response.status === 404) {
+                            // Запрос удален (отклонен)
+                            isPolling = false;
+                            handleRequestDeleted();
+                            return null;
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        isPolling = false;
+                       
+                        if (!data) return;
+                       
+                        if (!data.found) {
+                            // Запрос удален (отклонен)
+                            stopPolling();
+                            handleRequestDeleted();
+                            return;
+                        }
+                       
+                        const newLastModified = data.last_modified ? new Date(data.last_modified) : null;
+                       
+                        // Если дата изменилась, загружаем полные данные
+                        if (newLastModified && (!lastModified || newLastModified.getTime() !== lastModified.getTime())) {
+                            lastModified = newLastModified;
+                            fetchFullStatus();
+                        } else if (data.status !== getCurrentStatus()) {
+                            // Статус изменился, но дата не обновилась (редкий случай)
+                            fetchFullStatus();
+                        }
+                       
+                        // Если статус стал "возвращено", останавливаем polling
+                        if (data.status === 'возвращено') {
+                            stopPolling();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Ошибка при проверке обновлений:', error);
+                        isPolling = false;
+                    });
+            }
+           
+            // Функция для получения полных данных и обновления страницы
+            function fetchFullStatus() {
+                fetch(`/api/request-status/${requestId}`)
+                    .then(response => {
+                        if (response.status === 404) {
+                            // Запрос был удален (отклонен)
+                            handleRequestDeleted();
+                            return null;
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (!data) return;
+                       
+                        if (data.found) {
+                            const oldStatus = getCurrentStatus();
+                            updateStatus(data);
+                           
+                            // Если статус изменился с "ожидание" на "выдано", меняем интервал polling
+                            if (oldStatus === 'ожидание' && data.status === 'выдано') {
+                                restartPolling(18000); // Переключаемся на 18 секунд
+                            }
+                           
+                            // Если статус стал "возвращено", останавливаем polling
+                            if (data.status === 'возвращено') {
+                                stopPolling();
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Ошибка при загрузке статуса:', error);
+                    });
+            }
+           
+            // Функция для обработки удаленного запроса
+            function handleRequestDeleted() {
+                stopPolling();
+                const statusSection = document.getElementById('statusSection');
+                if (statusSection) {
+                    statusSection.innerHTML = `
+                        <div class="status-icon" style="color: #dc3545;">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                        <h4><span class="badge bg-danger">Запрос отклонен</span></h4>
+                        <p class="text-muted">Ваш запрос был отклонен библиотекарем</p>
+                    `;
+                }
+            }
+           
+            // Функция для получения текущего статуса
+            function getCurrentStatus() {
+                const badge = document.getElementById('statusBadge');
+                if (!badge) return '';
+                const text = badge.textContent.trim();
+                if (text.includes('Ожидание')) return 'ожидание';
+                if (text.includes('выдана')) return 'выдано';
+                if (text.includes('возвращена')) return 'возвращено';
+                return '';
+            }
+           
+            // Функция для остановки polling
+            function stopPolling() {
+                if (pollingInterval) {
+                    clearInterval(pollingInterval);
+                    pollingInterval = null;
+                }
+            }
+           
+            // Функция для перезапуска polling с новым интервалом
+            function restartPolling(newInterval) {
+                stopPolling();
+                pollingInterval = setInterval(checkForUpdates, newInterval);
+            }
+           
+            // Запускаем polling только для статусов "ожидание" и "выдано"
+            if (initialStatus === 'ожидание' || initialStatus === 'выдано') {
+                // Для "ожидание" - проверка каждые 6 секунд
+                // Для "выдано" - проверка каждые 18 секунд
+                const interval = initialStatus === 'ожидание' ? 6000 : 18000;
+               
+                // Первая проверка через небольшую задержку
+                setTimeout(() => {
+                    checkForUpdates();
+                    // Затем периодически
+                    pollingInterval = setInterval(checkForUpdates, interval);
+                }, 2000);
+            }
+           
+            // Останавливаем polling при уходе со страницы
+            window.addEventListener('beforeunload', stopPolling);
+        })();
+    </script>
+    <script>
+        function toggleNavDrawer() {
+            const drawer = document.getElementById('navDrawer');
+            const overlay = document.getElementById('navOverlay');
+            const btn = document.getElementById('hamburgerBtn');
+            if (drawer.classList.contains('open')) { closeNavDrawer(); }
+            else { drawer.classList.add('open'); overlay.classList.add('active'); btn.classList.add('open'); document.body.style.overflow = 'hidden'; }
+        }
+        function closeNavDrawer() {
+            document.getElementById('navDrawer').classList.remove('open');
+            document.getElementById('navOverlay').classList.remove('active');
+            document.getElementById('hamburgerBtn').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeNavDrawer(); });
+    </script>
+</body>
+</html>

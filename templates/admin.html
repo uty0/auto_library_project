@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель библиотеки</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --kit-orange: #ff6b00;
+            --kit-green: #4CAF50;
+            --kit-white: #ffffff;
+            --kit-gray: #f8f9fa;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            font-size: clamp(16px, 2.5vw, 18px);
+            line-height: 1.6;
+            color: #1a1a1a;
+        }
+        
+        .kit-header {
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            padding: clamp(0.75rem, 2vw, 1rem) 0;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15);
+        }
+        
+        .kit-logo {
+            font-size: clamp(1.25rem, 4vw, 1.8rem);
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .kit-logo span {
+            color: var(--kit-green);
+        }
+        
+        .status-badge {
+            font-size: 0.8em;
+            padding: 0.4em 0.8em;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .status-waiting { 
+            background: linear-gradient(90deg, #ffc107 0%, #ffdb4d 100%);
+            color: #856404;
+        }
+        .status-issued { 
+            background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%);
+            color: white;
+        }
+        .status-returned { 
+            background: linear-gradient(90deg, var(--kit-green) 0%, #5cb85c 100%);
+            color: white;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(255, 107, 0, 0.05);
+        }
+        
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .admin-container {
+            background: white;
+            border-radius: clamp(12px, 2vw, 15px);
+            padding: clamp(1rem, 4vw, 2rem);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-top: clamp(1rem, 3vw, 2rem);
+            border-top: 5px solid var(--kit-green);
+        }
+        
+        .filter-btn {
+            border-radius: clamp(8px, 1.5vw, 10px);
+            padding: clamp(0.4rem, 1.5vw, 0.5rem) clamp(0.75rem, 2.5vw, 1rem);
+            margin: 0 clamp(0.125rem, 0.5vw, 0.25rem);
+            font-size: clamp(0.85rem, 2.3vw, 1rem);
+        }
+        
+        .filter-btn.active {
+            background: var(--kit-orange);
+            color: white;
+            border-color: var(--kit-orange);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1) 0%, rgba(76, 175, 80, 0.1) 100%);
+            border-radius: clamp(12px, 2vw, 15px);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            margin-bottom: clamp(1rem, 3vw, 1.5rem);
+            border-left: 5px solid var(--kit-orange);
+        }
+        
+        .table th {
+            background-color: rgba(255, 107, 0, 0.05);
+            color: #333;
+            font-weight: 600;
+            border-bottom: 2px solid var(--kit-orange);
+            vertical-align: middle;
+            font-size: clamp(0.85rem, 2.3vw, 1rem);
+            padding: clamp(0.75rem, 2vw, 1rem);
+        }
+        
+        .table td {
+            vertical-align: middle;
+            font-size: clamp(0.875rem, 2.2vw, 1rem);
+            padding: clamp(0.625rem, 1.8vw, 0.875rem);
+            line-height: 1.5;
+        }
+        
+        .table td:nth-child(5) {
+            text-align: center;
+        }
+        
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+        }
+
+        /* Стили для новых кнопок фильтров */
+        .btn-check + .btn-outline-secondary:hover,
+        .btn-check:checked + .btn-outline-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            color: white;
+        }
+
+        .btn-check + .btn-outline-primary:hover,
+        .btn-check:checked + .btn-outline-primary {
+            background-color: var(--kit-orange);
+            border-color: var(--kit-orange);
+            color: white;
+        }
+
+        .btn-check + .btn-outline-warning:hover,
+        .btn-check:checked + .btn-outline-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #212529;
+        }
+
+        .btn-check + .btn-outline-info:hover,
+        .btn-check:checked + .btn-outline-info {
+            background-color: #17a2b8;
+            border-color: #17a2b8;
+            color: white;
+        }
+
+        /* Мобильная адаптация в стиле Apple/Medium/Notion */
+        @media (max-width: 768px) {
+            body {
+                font-size: 17px;
+                line-height: 1.65;
+            }
+            
+            .admin-container {
+                padding: clamp(0.75rem, 3vw, 1rem);
+                margin-top: 1rem;
+                border-radius: 12px;
+            }
+            
+            .kit-header {
+                padding: 0.75rem 0;
+            }
+            
+            .kit-logo {
+                font-size: 1.5rem;
+            }
+            
+            .btn-group .btn, .input-group {
+                margin-bottom: clamp(0.25rem, 1vw, 0.5rem);
+            }
+            
+            .col-md-6 {
+                margin-bottom: clamp(0.75rem, 2vw, 1rem);
+            }
+            
+            .table {
+                font-size: 15px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 0.75rem 0.5rem;
+                font-size: 15px;
+            }
+            
+            .table th {
+                font-size: 14px;
+            }
+            
+            .table td {
+                word-break: break-word;
+            }
+            
+            .action-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 0.9rem;
+            }
+            
+            .stats-card {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+            
+            #searchInput {
+                font-size: 17px;
+                padding: 0.75rem 1rem;
+            }
+            
+            h2 {
+                font-size: clamp(1.25rem, 4vw, 1.5rem);
+                line-height: 1.4;
+                margin-bottom: clamp(0.75rem, 2vw, 1rem);
+            }
+            
+            .table-responsive {
+                border-radius: 8px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            small.text-muted {
+                font-size: 14px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                font-size: 16px;
+            }
+            
+            .admin-container {
+                padding: 0.75rem;
+            }
+            
+            .kit-logo {
+                font-size: 1.25rem;
+            }
+            
+            .table th,
+            .table td {
+                padding: 0.625rem 0.375rem;
+                font-size: 14px;
+            }
+            
+            .action-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+            
+            .filter-btn {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.6rem;
+            }
+        }
+
+        .filter-btn.active {
+            background-color: var(--kit-orange) !important;
+            border-color: var(--kit-orange) !important;
+            color: white !important;
+        }
+
+        .btn-reset {
+            background: linear-gradient(90deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-reset:hover {
+            background: linear-gradient(90deg, #495057 0%, #343a40 100%);
+            color: white;
+        }
+
+
+
+        .attached-count {
+            margin-top: 1rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <nav class="kit-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="kit-logo">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                    Админ-панель <span>KIT</span> библиотеки
+                </span>
+                <div>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-sm me-2">
+                        <i class="bi bi-house"></i> Главная
+                    </a>
+                    <a href="{{ url_for('admin_logout') }}" class="btn btn-logout btn-sm text-white">
+                        <i class="bi bi-box-arrow-right"></i> Выйти
+                    </a>
+                    <a href="{{ url_for('db_manager') }}" class="btn btn-info">
+                        <i class="bi bi-database-gear"></i> Управление БД
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="admin-container">
+            <!-- Статистика -->
+            <div class="stats-card">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <h5 style="color: var(--kit-orange);">
+                            <i class="bi bi-clock-history"></i> Ожидание
+                        </h5>
+                        <h3>{{ requests|selectattr('status', 'equalto', 'ожидание')|list|length }}</h3>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h5 style="color: var(--kit-orange);">
+                            <i class="bi bi-check-circle"></i> Выдано
+                        </h5>
+                        <h3>{{ requests|selectattr('status', 'equalto', 'выдано')|list|length }}</h3>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h5 style="color: var(--kit-green);">
+                            <i class="bi bi-arrow-return-left"></i> Возвращено
+                        </h5>
+                        <h3>{{ requests|selectattr('status', 'equalto', 'возвращено')|list|length }}</h3>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h5 style="color: #6c757d;">
+                            <i class="bi bi-journal-text"></i> Всего
+                        </h5>
+                        <h3>{{ requests|length }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Фильтры -->
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text" style="background: rgba(255, 107, 0, 0.1);">
+                            <i class="bi bi-search" style="color: var(--kit-orange);"></i>
+                        </span>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Поиск по ФИО студента..." value="{{ search_query }}" onkeypress="handleSearchEnter(event)">
+                        <button class="btn btn-primary" type="button" onclick="applySearch()">
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">Нажмите Enter для поиска</small>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="date_filter" id="date_all" value="all" autocomplete="off" {% if current_date == 'all' %}checked{% endif %} onchange="applyDateFilter(this.value)">
+                        <label class="btn btn-outline-secondary" for="date_all"><i class="bi bi-calendar"></i> Все</label>
+                        
+                        <input type="radio" class="btn-check" name="date_filter" id="date_today" value="today" autocomplete="off" {% if current_date == 'today' %}checked{% endif %} onchange="applyDateFilter(this.value)">
+                        <label class="btn btn-outline-primary" for="date_today"><i class="bi bi-sun"></i> Сегодня</label>
+                        
+                        <input type="radio" class="btn-check" name="date_filter" id="date_yesterday" value="yesterday" autocomplete="off" {% if current_date == 'yesterday' %}checked{% endif %} onchange="applyDateFilter(this.value)">
+                        <label class="btn btn-outline-warning" for="date_yesterday"><i class="bi bi-moon"></i> Вчера</label>
+                        
+                        <div class="input-group" style="width: auto;">
+                            <input type="date" class="form-control" id="customDateInput" value="{{ custom_date }}" style="max-width: 150px;" onchange="applyCustomDate()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 style="color: var(--kit-orange);">
+                    <i class="bi bi-list-task"></i> Запросы на выдачу книг
+                    {% if search_query %}
+                        <small class="text-muted fs-6">по запросу "{{ search_query }}"</small>
+                    {% endif %}
+                </h2>
+                
+                <div class="d-flex align-items-center gap-2">
+                    {% if current_status != 'all' or current_date != 'all' or search_query %}
+                    <button class="btn btn-sm btn-reset" onclick="resetAllFilters()">
+                        <i class="bi bi-x-circle"></i> Сбросить
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn filter-btn btn-outline-primary {% if current_status == 'all' %}active{% endif %}" onclick="applyStatusFilter('all')">
+                        <i class="bi bi-grid"></i> Все
+                    </button>
+                    <button class="btn filter-btn btn-outline-warning {% if current_status == 'ожидание' %}active{% endif %}" onclick="applyStatusFilter('ожидание')">
+                        <i class="bi bi-clock"></i> Ожидание
+                    </button>
+                    <button class="btn filter-btn btn-outline-info {% if current_status == 'выдано' %}active{% endif %}" onclick="applyStatusFilter('выдано')">
+                        <i class="bi bi-check-circle"></i> Выдано
+                    </button>
+                    <button class="btn filter-btn btn-outline-success {% if current_status == 'возвращено' %}active{% endif %}" onclick="applyStatusFilter('возвращено')">
+                        <i class="bi bi-arrow-return-left"></i> Возвращено
+                    </button>
+                </div>
+            </div>
+            
+            {% if requests %}
+            <div class="table-responsive">
+                <table class="table table-hover" id="requestsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th><i class="bi bi-hash"></i> ID</th>
+                            <th><i class="bi bi-person"></i> Студент</th>
+                            <th><i class="bi bi-people"></i> Группа</th>
+                            <th><i class="bi bi-book"></i> Книга</th>
+                            <th><i class="bi bi-hash"></i> Кол-во</th>
+                            <th><i class="bi bi-123"></i> ID экземпляров</th>
+                            <th><i class="bi bi-calendar"></i> Дата запроса</th>
+                            <th><i class="bi bi-tag"></i> Статус</th>
+                            <th><i class="bi bi-gear"></i> Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr data-status="{{ req.status }}">
+                            <td><strong>#{{ req.id }}</strong></td>
+                            <td>{{ req.student.full_name if req.student else 'Неизвестно' }}</td>
+                            <td>
+                                {% if req.student and req.student.group %}
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-mortarboard"></i> {{ req.student.group.name }}
+                                    </span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if req.book %}
+                                    <strong>{{ req.book.name }}</strong><br>
+                                    <small class="text-muted">{{ req.book.author }}</small>
+                                {% else %}
+                                    <span class="text-danger">Книга удалена</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">{{ req.quantity }}</span>
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ req.assigned_copy_codes }}
+                                </small>
+                            </td>
+                            <td>
+                                <small>
+                                    {{ req.request_date.strftime('%d.%m.%Y %H:%M') if req.request_date else '-' }}
+                                </small>
+                            </td>
+                            <td>
+                                {% if req.status == 'ожидание' %}
+                                    <span class="badge status-badge status-waiting">
+                                        <i class="bi bi-clock"></i> Ожидание
+                                    </span>
+                                {% elif req.status == 'выдано' %}
+                                    <span class="badge status-badge status-issued">
+                                        <i class="bi bi-check-circle"></i> Выдано
+                                    </span>
+                                {% elif req.status == 'возвращено' %}
+                                    <span class="badge status-badge status-returned">
+                                        <i class="bi bi-arrow-return-left"></i> Возвращено
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if req.status == 'ожидание' %}
+                                    <button class="btn btn-success btn-sm action-btn"
+                                        data-action="confirm"
+                                        data-id="{{ req.id }}"
+                                        title="Подтвердить выдачу"
+                                        style="background: var(--kit-green); border-color: var(--kit-green);">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                    <button class="btn btn-danger btn-sm action-btn"
+                                        data-action="reject"
+                                        data-id="{{ req.id }}"
+                                        title="Отклонить запрос">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                {% elif req.status == 'выдано' %}
+
+                                    <button class="btn btn-primary btn-sm action-btn"
+                                        data-action="return"
+                                        data-id="{{ req.id }}"
+                                        title="Отметить возврат вручную"
+                                        style="background: var(--kit-orange); border-color: var(--kit-orange);">
+                                        <i class="bi bi-arrow-return-left"></i>
+                                    </button>
+                                {% else %}
+                                    <span class="text-muted">Нет действий</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center" style="background: rgba(13, 110, 253, 0.1);">
+                <i class="bi bi-info-circle display-4" style="color: var(--kit-orange);"></i>
+                <h4 class="mt-3" style="color: var(--kit-orange);">Запросов на выдачу книг пока нет</h4>
+                <p class="text-muted">Когда студенты начнут оформлять заявки, они появятся здесь</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Модальное окно для подтверждения -->
+    <div class="modal fade" id="confirmModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(90deg, var(--kit-orange) 0%, #ff8c00 100%); color: white;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-question-circle"></i> Подтверждение
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Сюда будет вставляться текст -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Отмена
+                    </button>
+                    <button type="button" class="btn btn-primary" id="modalConfirmBtn" 
+                            style="background: var(--kit-green); border-color: var(--kit-green);">
+                        <i class="bi bi-check-lg"></i> Подтвердить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        console.log('=== АДМИН-ПАНЕЛЬ ЗАГРУЖЕНА ===');
+        
+        // Модальное окно подтверждения
+        const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+        const modalBody = document.getElementById('modalBody');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+        
+        let currentRequestId = null;
+        let currentAction = '';
+        
+
+        
+        // Основной обработчик кликов (включает и действия, и сканер)
+        document.addEventListener('click', function(event) {
+            let button = event.target;
+            if (button.tagName === 'I') {
+                button = button.closest('button');
+            }
+            
+            if (!button) return;
+            
+            const action = button.getAttribute('data-action');
+            const reqId = button.getAttribute('data-id');
+            
+            if (!action || !reqId) return;
+            
+            currentRequestId = reqId;
+            
+
+            
+            // Остальные действия (confirm, return, reject)
+            currentAction = action;
+            
+            if (action === 'confirm') {
+                modalBody.innerHTML = '<div class="text-center"><i class="bi bi-check-circle display-4" style="color: var(--kit-green);"></i><h4 class="mt-3">Подтвердить выдачу книги?</h4><p class="text-muted">Книга будет помечена как выданная студенту</p></div>';
+                modalConfirmBtn.innerHTML = '<i class="bi bi-check-lg"></i> Подтвердить выдачу';
+            } else if (action === 'return') {
+                modalBody.innerHTML = '<div class="text-center"><i class="bi bi-arrow-return-left display-4" style="color: var(--kit-orange);"></i><h4 class="mt-3">Отметить книгу как возвращенную?</h4><p class="text-muted">Книга будет возвращена в библиотечный фонд</p></div>';
+                modalConfirmBtn.innerHTML = '<i class="bi bi-arrow-return-left"></i> Отметить возврат';
+            } else if (action === 'reject') {
+                modalBody.innerHTML = '<div class="text-center"><i class="bi bi-x-circle display-4 text-danger"></i><h4 class="mt-3">Отклонить запрос на выдачу?</h4><p class="text-muted">Запрос будет отклонен и удален из системы</p></div>';
+                modalConfirmBtn.innerHTML = '<i class="bi bi-x-lg"></i> Отклонить';
+            }
+            
+            confirmModal.show();
+        });
+        
+        // Подтверждение действий
+        modalConfirmBtn.addEventListener('click', function() {
+            if (!currentRequestId || !currentAction) return;
+            
+            let url = '';
+            if (currentAction === 'confirm') url = '/admin/confirm-issue/' + currentRequestId;
+            else if (currentAction === 'return') url = '/admin/mark-returned/' + currentRequestId;
+            else if (currentAction === 'reject') url = '/admin/reject-request/' + currentRequestId;
+            
+            fetch(url, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Ошибка: ' + data.error);
+                    }
+                })
+                .finally(() => confirmModal.hide());
+        });
+        
+        // Твои фильтры (оставляем как есть)
+        let currentParams = new URLSearchParams(window.location.search);
+        
+        function applyStatusFilter(status) {
+            currentParams.set('status', status);
+            window.location.href = `/admin/filter?${currentParams.toString()}`;
+        }
+        
+        function applyDateFilter(dateType) {
+            currentParams.set('date', dateType);
+            if (dateType !== 'custom') currentParams.delete('custom_date');
+            window.location.href = `/admin/filter?${currentParams.toString()}`;
+        }
+        
+        function applyCustomDate() {
+            const v = document.getElementById('customDateInput').value;
+            if (v) {
+                currentParams.set('date', 'custom');
+                currentParams.set('custom_date', v);
+                window.location.href = `/admin/filter?${currentParams.toString()}`;
+            }
+        }
+        
+        function applySearch() {
+            const v = document.getElementById('searchInput').value.trim();
+            if (v) currentParams.set('search', v);
+            else currentParams.delete('search');
+            window.location.href = `/admin/filter?${currentParams.toString()}`;
+        }
+        
+        function handleSearchEnter(e) {
+            if (e.key === 'Enter') applySearch();
+        }
+        
+        function resetAllFilters() {
+            window.location.href = '/admin';
+        }
+    </script>
+</body>
+</html>
